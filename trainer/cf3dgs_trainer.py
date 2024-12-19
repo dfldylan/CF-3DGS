@@ -6,49 +6,34 @@
 # distribution of this software and related documentation without an express
 # license agreement from NVIDIA CORPORATION is strictly prohibited.
 
-import os
-from tqdm import tqdm
-from random import randint
-import math
-import numpy as np
-import random
-from collections import defaultdict, OrderedDict
-import json
-import gzip
-import torch
-import torch.nn.functional as F
-from torchvision import io
-from PIL import Image
-from einops import rearrange
-import pickle
-import scipy
-import imageio
 import glob
+import os
+import pdb
+import random
+from collections import OrderedDict
+from copy import copy
+from random import randint
+
 import cv2
+import imageio
+import numpy as np
 import open3d as o3d
+import scipy
+import torch
+from PIL import Image
+from kornia.geometry.depth import depth_to_3d
+from tqdm import tqdm
 
-from arguments import ModelParams, PipelineParams, OptimizationParams
-from gaussian_renderer import render
-from scene.gaussian_model_cf import CF3DGS_Render as GS_Render
-
-from utils.graphics_utils import BasicPointCloud, focal2fov, procrustes
-from scene.cameras import Camera
-from utils.loss_utils import l1_loss, ssim
 from lpipsPyTorch import lpips
+from scene.gaussian_model_cf import CF3DGS_Render as GS_Render
+from utils.graphics_utils import BasicPointCloud
 from utils.image_utils import psnr, colorize
+from utils.loss_utils import ssim
 from utils.utils_poses.align_traj import align_ate_c2b_use_a2b
 from utils.utils_poses.comp_ate import compute_rpe, compute_ATE
-
-from kornia.geometry.depth import depth_to_3d, depth_to_normals
-from kornia.geometry.camera import project_points
-
-import pdb
-
+from utils.vis_utils import interp_poses_bspline, plot_pose
+from .losses import Loss
 from .trainer import GaussianTrainer
-from .losses import Loss, compute_scale_and_shift
-
-from copy import copy
-from utils.vis_utils import interp_poses_bspline, generate_spiral_nerf, plot_pose
 
 
 def contruct_pose(poses):

@@ -6,37 +6,34 @@
 # distribution of this software and related documentation without an express
 # license agreement from NVIDIA CORPORATION is strictly prohibited.
 
-import pdb
-from kornia.geometry.depth import depth_to_3d, depth_to_normals
-from pytorch3d.utils import opencv_from_cameras_projection
-from pytorch3d.renderer import PerspectiveCameras
-import pytorch3d
-from utils.image_utils import psnr, colorize
-from utils.loss_utils import l1_loss, ssim
-from scene.cameras import Camera
-from utils.graphics_utils import BasicPointCloud, focal2fov, procrustes, fov2focal
-from scene.gaussian_model import GaussianModel
-from scene import Scene
-from gaussian_renderer import render
-from arguments import ModelParams, PipelineParams, OptimizationParams
-from utils.camera_utils import cameraList_from_camInfos, camera_to_JSON
-from scene.dataset_readers import sceneLoadTypeCallbacks, CameraInfo, read_intrinsics_binary
 import glob
-from copy import copy
-import open3d as o3d
-from einops import rearrange
-from PIL import Image
+import gzip
+import json
 import os
-from tqdm import tqdm
+from collections import defaultdict, OrderedDict
+from copy import copy
+
+import cv2
 import math
 import numpy as np
-import cv2
-from collections import defaultdict, OrderedDict
-import json
-import gzip
+import open3d as o3d
 import torch
-import torch.nn.functional as F
+from PIL import Image
+from kornia.geometry.depth import depth_to_3d
+from pytorch3d.renderer import PerspectiveCameras
+from pytorch3d.utils import opencv_from_cameras_projection
+from tqdm import tqdm
 torch.hub.help("intel-isl/MiDaS", "DPT_BEiT_L_384", force_reload=True)
+
+from gaussian_renderer import render
+from scene import Scene
+from scene.cameras import Camera
+from scene.dataset_readers import read_intrinsics_binary
+from scene.gaussian_model import GaussianModel
+from utils.graphics_utils import BasicPointCloud, focal2fov, fov2focal
+from utils.image_utils import psnr, colorize
+from utils.loss_utils import l1_loss
+
 
 
 class GaussianTrainer(object):
