@@ -23,7 +23,8 @@ from kornia.geometry.depth import depth_to_3d
 from pytorch3d.renderer import PerspectiveCameras
 from pytorch3d.utils import opencv_from_cameras_projection
 from tqdm import tqdm
-torch.hub.help("intel-isl/MiDaS", "DPT_BEiT_L_384", force_reload=True)
+
+torch.hub.help("intel-isl/MiDaS", "DPT_BEiT_L_384", force_reload=False)
 
 from gaussian_renderer import render
 from scene import Scene
@@ -281,7 +282,7 @@ class GaussianTrainer(object):
             sample_rate = 8
             ids = np.arange(len(images))
             self.i_test = ids[int(sample_rate/2)::sample_rate]
-            self.i_train = np.array([i for i in ids if i not in self.i_test])
+            self.i_train = np.array([i for i in ids])
             if "eval" in self.model_cfg.mode:
                 self.data = [images[i] for i in self.i_test]
             else:
